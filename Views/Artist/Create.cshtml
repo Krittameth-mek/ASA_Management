@@ -1,0 +1,112 @@
+@model ASA_Management.Models.Artist
+
+@{
+    ViewData["Title"] = "Create";
+    var artistType = ViewData["ArtistType"]?.ToString();
+}
+
+<h1>Create</h1>
+
+<h4>Artist</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <div class="form-group mb-3">
+            <label for="artistType" class="control-label">Artist Type</label>
+            <select id="artistType" class="form-control">
+                <option value="@Url.Action("CreateSolo")" selected="@(artistType == "Solo" ? "selected" : null)">Solo</option>
+                <option value="@Url.Action("CreateBand")" selected="@(artistType == "Band" ? "selected" : null)">Band</option>
+            </select>
+        </div>
+
+        @if (artistType == "Band")
+        {
+            @await Html.PartialAsync("_CreateBand", Model)
+        }
+        else
+        {
+            @await Html.PartialAsync("_CreateSolo", Model)
+        }
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        const artistType = document.getElementById('artistType');
+        if (artistType instanceof HTMLSelectElement) {
+            artistType.addEventListener('change', () => {
+                window.location.href = artistType.value;
+            });
+        }
+
+        document.addEventListener('input', async event => {
+            const input = event.target;
+
+            if (!(input instanceof HTMLInputElement) || !input.classList.contains('artist-search')) {
+                return;
+            }
+
+            const row = input.closest('.member-row');
+            if (!row) {
+                return;
+            }
+
+            const memberId = row.querySelector('.member-id');
+            const results = row.querySelector('.artist-results');
+            if (!(memberId instanceof HTMLInputElement) || !results) {
+                return;
+            }
+
+            const query = input.value.trim();
+            memberId.value = '';
+            results.textContent = '';
+            results.classList.remove('show');
+
+            if (query === '') {
+                return;
+            }
+
+            const parameters = new URLSearchParams();
+            parameters.set('q', query);
+
+            document.querySelectorAll('input.member-id').forEach(selected => {
+                if (selected instanceof HTMLInputElement && selected.value !== '') {
+                    if (selected.value !== '' && selected.value !== '0') 
+                    {
+                        parameters.append('selectedIds', selected.value);
+                    }
+                }
+            });
+
+            const response = await fetch('@Url.Action("SearchArtists")?' + parameters);
+            const artists = await response.json();
+
+            for (const artist of artists) {
+                const artistButton = document.createElement('button');
+                artistButton.type = 'button';
+                artistButton.classList.add('dropdown-item');
+                artistButton.textContent = artist.name;
+                artistButton.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    input.value = artist.name;
+                    memberId.value = artist.id;
+                    results.textContent = '';
+                    results.classList.remove('show');
+                });
+                results.append(artistButton);
+            }
+
+            if (artists.length > 0) {
+                results.classList.add('show');
+            }
+        });
+    </script>
+}

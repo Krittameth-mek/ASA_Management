@@ -1,0 +1,34 @@
+@model ASA_Management.Models.Artist
+
+@{
+    var fieldPrefix = ViewData.TemplateInfo.HtmlFieldPrefix;
+    var index = fieldPrefix.Substring(fieldPrefix.IndexOf('[') + 1).TrimEnd(']');
+    var isEdit = ViewData["IsEdit"] != null;
+}
+
+<div class="member-row position-relative mb-3">
+    <input type="text" class="artist-search form-control" value="@Model.Name" autocomplete="off" />
+    @Html.HiddenFor(model => model.Id, new { @class = "member-id" })
+    <div class="artist-results dropdown-menu w-100"></div>
+    <br />
+    @if (isEdit)
+    {
+        <button type="submit"
+                formaction="@Url.Action("RemoveBandMemberEdit", new { index })"
+                formmethod="post"
+                formnovalidate
+                class="btn btn-danger">
+            Remove
+        </button>
+    }
+    else
+    {
+        <button type="submit"
+                formaction="@Url.Action("RemoveBandMember", new { index })"
+                formmethod="post"
+                formnovalidate
+                class="btn btn-danger">
+            Delete
+        </button>
+    }
+</div>
