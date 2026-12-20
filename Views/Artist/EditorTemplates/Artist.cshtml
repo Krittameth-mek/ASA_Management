@@ -6,11 +6,13 @@
     var isEdit = ViewData["IsEdit"] != null;
 }
 
-<div class="member-row position-relative mb-3">
-    <input type="text" class="artist-search form-control" value="@Model.Name" autocomplete="off" />
-    @Html.HiddenFor(model => model.Id, new { @class = "member-id" })
-    <div class="artist-results dropdown-menu w-100"></div>
-    <br />
+<div class="member-row mb-3">
+    <select asp-for="Id"
+            asp-items="ViewBag.Artists"
+            class="form-select">
+        <option value="0">-- Select Artist --</option>
+    </select>
+    <br/>
     @if (isEdit)
     {
         <button type="submit"

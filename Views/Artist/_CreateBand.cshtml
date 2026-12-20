@@ -1,7 +1,7 @@
 @model ASA_Management.Models.Artist
 
-<form asp-action="CreateBand">
-            <div asp-validation-summary="All" class="text-danger"></div>
+<form asp-action="CreateBand" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <div class="form-group">
                 <label asp-for="Name" class="control-label">Band Name</label>
                 <input asp-for="Name" class="form-control" />
@@ -22,6 +22,8 @@
             </div>
 
             <div class="form-group mt-3">
-                <input type="submit" value="CreateBand" class="btn btn-primary" />
+                <button type="submit" class="btn btn-primary">
+                    Create Band
+                </button>
             </div>
 </form>
