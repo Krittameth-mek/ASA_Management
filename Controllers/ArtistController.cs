@@ -79,7 +79,7 @@ namespace ASA_Management2.Controllers
         public async Task<IActionResult> AddBandMember(Artist artist)
         {
             artist.Members.Add(new Artist());
-
+            ModelState.Clear();
             await LoadArtistDropdownAsync();
 
             ViewData["ArtistType"] = "Band";
@@ -99,7 +99,7 @@ namespace ASA_Management2.Controllers
             }
 
             artist.Members = members;
-
+            ModelState.Clear();
             await LoadArtistDropdownAsync();
 
             ViewData["ArtistType"] = "Band";
@@ -260,7 +260,7 @@ namespace ASA_Management2.Controllers
         public async Task<IActionResult> Edit(int id)
         {
             Artist artist = await DbContext.Artists
-                .Include(artist => artist.Members)
+                .Include(artist => artist.Members.Where(m=>!m.IsDelete))
                 .FirstOrDefaultAsync(artist =>
                     artist.Id == id && !artist.IsDelete);
 
@@ -306,6 +306,7 @@ namespace ASA_Management2.Controllers
         public async Task<IActionResult> AddBandMemberEdit(Artist artist)
         {
             artist.Members.Add(new Artist());
+            ModelState.Clear();
             await LoadArtistDropdownAsync();
 
             ViewData["IsEdit"] = true;
@@ -323,6 +324,7 @@ namespace ASA_Management2.Controllers
                 members.RemoveAt(index);
             }
             artist.Members = members;
+            ModelState.Clear();
             await LoadArtistDropdownAsync();
 
             ViewData["IsEdit"] = true;
@@ -382,6 +384,7 @@ namespace ASA_Management2.Controllers
         public async Task<IActionResult> Delete(int id){
             Artist TodeleteArtist = await DbContext.Artists
                 .Include(a => a.Members)
+                .Include(a=>a.Bands)
                 .FirstOrDefaultAsync(a => a.Id == id && !a.IsDelete);
             if (TodeleteArtist == null) {
                 return NotFound();
@@ -392,6 +395,7 @@ namespace ASA_Management2.Controllers
                 TodeleteArtist.IsDelete = true;
             }
             else {
+                TodeleteArtist.Bands.Clear();
                 TodeleteArtist.IsDelete = true;
             }
             await DbContext.SaveChangesAsync();
